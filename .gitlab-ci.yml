@@ -113,6 +113,16 @@ dependency-inventory:
     paths: [vulnerability-source/]
     expire_in: 90 days
 
+# The locks the shipping lanes restore, laid over the production tree on Linux.
+bill-of-materials:
+  extends: .bill-of-materials
+  stage: build
+  needs: [dependency-inventory]
+  before_script:
+    - apk add --no-cache bash git python3 >/dev/null
+    - bash scripts/materialize.sh production
+    - cp -R vulnerability-source/build/upstream/. build/upstream/
+
 # The XCUITest sources, type-checked without Xcode. `ruby -c`-grade parsing is
 # not enough: `swiftc -parse` never resolves a name, so a call to a helper that
 # was deleted compiles clean locally and fails on the Mac - which is Raul's
@@ -493,3 +503,6 @@ include:
   - project: aity-cloud/drive/meta
     ref: main
     file: ci/mirror.yml
+  - project: aity-cloud/drive/meta
+    ref: main
+    file: ci/bill-of-materials.yml
